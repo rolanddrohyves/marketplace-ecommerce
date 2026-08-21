@@ -1,0 +1,7 @@
+@extends('layouts.app')
+
+@section('title', 'Vendeurs - ' . config('app.name'))
+
+@section('content')
+<div class="py-10"><div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div class="mb-8"><p class="section-kicker">Nos boutiques</p><h1 class="mt-2 text-3xl font-bold text-gray-900">Vendeurs vérifiés</h1><p class="mt-1 text-gray-500">Découvrez les boutiques qui font vivre notre marketplace.</p></div><div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">@forelse($vendors as $vendor)<a href="{{ route('vendors.show', $vendor->slug) }}" class="surface group p-6 hover:border-emerald-200"><div class="flex items-center gap-4"><div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-emerald-50 text-2xl text-[var(--brand)]">@if($vendor->logo)<img src="{{ asset('storage/' . $vendor->logo) }}" alt="{{ $vendor->name }}" class="h-full w-full object-cover">@else<i class="fas fa-store"></i>@endif</div><div class="min-w-0"><h2 class="truncate text-lg font-semibold text-gray-900 group-hover:text-[var(--brand)]">{{ $vendor->name }}</h2><p class="text-sm text-gray-500">{{ $vendor->products_count }} produit(s)</p></div></div><p class="mt-5 text-sm text-gray-600">{{ $vendor->city ?? 'Côte d’Ivoire' }}</p></a>@empty<div class="surface col-span-full p-12 text-center text-gray-500">Aucun vendeur disponible.</div>@endforelse</div><div class="mt-8">{{ $vendors->links() }}</div></div></div>
+@endsection
