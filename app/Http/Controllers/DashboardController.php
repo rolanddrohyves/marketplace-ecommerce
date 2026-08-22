@@ -19,6 +19,10 @@ class DashboardController extends Controller
             return redirect()->route('vendor.dashboard');
         }
 
+        if ($user->isVisitor()) {
+            return redirect()->route('home');
+        }
+
         $orders = Order::where('user_id', $user->id)
             ->with(['vendor', 'items'])
             ->latest('ordered_at')

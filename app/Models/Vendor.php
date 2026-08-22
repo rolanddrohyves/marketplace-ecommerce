@@ -4,11 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class Vendor extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -22,9 +23,17 @@ class Vendor extends Model
         'logo',
         'store_banner',
         'description',
+        'status',
+        'payment_status',
         'is_active',
         'is_verified',
         'approved_at',
+        'subscription_starts_at',
+        'subscription_ends_at',
+        'suspended_at',
+        'suspension_reason',
+        'withdrawn_at',
+        'withdrawal_reason',
         'commission_rate',
         'settings',
         'bank_name',
@@ -32,13 +41,19 @@ class Vendor extends Model
         'bank_iban',
         'bank_bic',
         'created_by',
-        'last_activity_at'
+        'last_activity_at',
+        'deleted_at'
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
         'is_verified' => 'boolean',
         'approved_at' => 'datetime',
+        'subscription_starts_at' => 'datetime',
+        'subscription_ends_at' => 'datetime',
+        'suspended_at' => 'datetime',
+        'withdrawn_at' => 'datetime',
+        'deleted_at' => 'datetime',
         'commission_rate' => 'decimal:2',
         'settings' => 'array',
         'last_activity_at' => 'datetime'
@@ -127,6 +142,18 @@ class Vendor extends Model
 
     public function getStatusLabelAttribute()
     {
+        if ($this->deleted_at) {
+            return 'Supprimé';
+        }
+        if ($this->status === 'withdrawn') {
+            return 'Retiré';
+        }
+        if ($this->status === 'suspended') {
+            return 'Suspendu';
+        }
+        if ($this->status === 'pending') {
+            return 'En attente';
+        }
         if (!$this->is_active) {
             return 'Inactif';
         }
@@ -138,6 +165,18 @@ class Vendor extends Model
 
     public function getStatusColorAttribute()
     {
+        if ($this->deleted_at) {
+            return 'slate';
+        }
+        if ($this->status === 'withdrawn') {
+            return 'gray';
+        }
+        if ($this->status === 'suspended') {
+            return 'red';
+        }
+        if ($this->status === 'pending') {
+            return 'amber';
+        }
         if (!$this->is_active) {
             return 'red';
         }
@@ -182,24 +221,74 @@ class Vendor extends Model
     public function approve()
     {
         $this->update([
+            'status' => 'active',
+            'payment_status' => 'paid',
             'is_verified' => true,
             'is_active' => true,
-            'approved_at' => now()
+            'approved_at' => now(),
+            'subscription_starts_at' => $this->subscription_starts_at ?? now(),
+            'subscription_ends_at' => $this->subscription_ends_at ?? now()->addMonth(),
+            'suspended_at' => null,
+            'suspension_reason' => null,
         ]);
     }
 
-    public function suspend()
+    public function suspend(string $reason = 'Abonnement non payé')
     {
         $this->update([
-            'is_active' => false
+            'status' => 'suspended',
+            'payment_status' => 'overdue',
+            'is_active' => false,
+            'suspended_at' => now(),
+            'suspension_reason' => $reason,
         ]);
     }
 
     public function activate()
     {
         $this->update([
-            'is_active' => true
+            'status' => 'active',
+            'payment_status' => 'paid',
+            'is_active' => true,
+            'suspended_at' => null,
+            'suspension_reason' => null,
+            'subscription_starts_at' => $this->subscription_starts_at ?? now(),
+            'subscription_ends_at' => $this->subscription_ends_at ?? now()->addMonth(),
         ]);
+    }
+
+    public function withdraw(string $reason = 'Retrait volontaire')
+    {
+        $this->update([
+            'status' => 'withdrawn',
+            'payment_status' => 'overdue',
+            'is_active' => false,
+            'is_verified' => false,
+            'withdrawn_at' => now(),
+            'withdrawal_reason' => $reason,
+        ]);
+    }
+
+    public function softDelete()
+    {
+        $this->update([
+            'status' => 'withdrawn',
+            'is_active' => false,
+            'deleted_at' => now(),
+        ]);
+    }
+
+    public function canAccessDashboard()
+    {
+        if ($this->deleted_at || $this->status === 'withdrawn') {
+            return false;
+        }
+
+        if ($this->status === 'pending' || $this->status === 'suspended') {
+            return false;
+        }
+
+        return $this->is_active === true;
     }
 
     public function isApproved()

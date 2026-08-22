@@ -120,6 +120,10 @@ class HomeController extends Controller
             return $redirect;
         }
 
+        if (!auth()->check() || !auth()->user()->isCustomer()) {
+            return response()->json(['success' => false, 'message' => 'Accès réservé aux clients.'], 403);
+        }
+
         $validated = $request->validate([
             'product_id' => ['required', 'integer', 'exists:products,id'],
         ]);
@@ -152,8 +156,8 @@ class HomeController extends Controller
 
         $user = $request->user();
 
-        if (!$user) {
-            return response()->json(['success' => false, 'message' => 'Utilisateur non authentifié.'], 401);
+        if (!$user || !$user->isCustomer()) {
+            return response()->json(['success' => false, 'message' => 'Accès réservé aux clients.'], 403);
         }
 
         if (!Schema::hasTable('inbox_entries')) {

@@ -69,6 +69,131 @@
             </div>
         @endif
 
+        @php
+            $routeName = \Illuminate\Support\Facades\Route::currentRouteName();
+            $breadcrumbItems = [];
+
+            $breadcrumbItems[] = ['label' => 'Accueil', 'route' => route('home'), 'icon' => 'fas fa-house'];
+
+            if ($routeName && str_starts_with($routeName, 'admin.')) {
+                $breadcrumbItems[] = ['label' => 'Admin', 'route' => route('admin.dashboard'), 'icon' => 'fas fa-crown'];
+
+                if (str_contains($routeName, 'vendors')) {
+                    $breadcrumbItems[] = ['label' => 'Vendeurs'];
+                    if (str_contains($routeName, 'show')) { $breadcrumbItems[count($breadcrumbItems)-1] = ['label' => 'Vendeurs']; $breadcrumbItems[] = ['label' => 'Détails']; }
+                    elseif (str_contains($routeName, 'create')) { $breadcrumbItems[count($breadcrumbItems)-1] = ['label' => 'Vendeurs']; $breadcrumbItems[] = ['label' => 'Créer']; }
+                    elseif (str_contains($routeName, 'edit')) { $breadcrumbItems[count($breadcrumbItems)-1] = ['label' => 'Vendeurs']; $breadcrumbItems[] = ['label' => 'Modifier']; }
+                } elseif (str_contains($routeName, 'users')) {
+                    $breadcrumbItems[] = ['label' => 'Utilisateurs'];
+                    if (str_contains($routeName, 'create')) { $breadcrumbItems[] = ['label' => 'Créer']; }
+                    elseif (str_contains($routeName, 'edit')) { $breadcrumbItems[] = ['label' => 'Modifier']; }
+                    elseif (str_contains($routeName, 'show')) { $breadcrumbItems[] = ['label' => 'Détails']; }
+                } elseif (str_contains($routeName, 'products')) {
+                    $breadcrumbItems[] = ['label' => 'Produits'];
+                    if (str_contains($routeName, 'show')) { $breadcrumbItems[] = ['label' => 'Détails']; }
+                    elseif (str_contains($routeName, 'create')) { $breadcrumbItems[] = ['label' => 'Créer']; }
+                    elseif (str_contains($routeName, 'edit')) { $breadcrumbItems[] = ['label' => 'Modifier']; }
+                } elseif (str_contains($routeName, 'orders')) {
+                    $breadcrumbItems[] = ['label' => 'Commandes'];
+                    if (str_contains($routeName, 'show')) { $breadcrumbItems[] = ['label' => 'Détails']; }
+                    elseif (str_contains($routeName, 'edit')) { $breadcrumbItems[] = ['label' => 'Modifier']; }
+                } elseif (str_contains($routeName, 'categories')) {
+                    $breadcrumbItems[] = ['label' => 'Catégories'];
+                    if (str_contains($routeName, 'show')) { $breadcrumbItems[] = ['label' => 'Détails']; }
+                    elseif (str_contains($routeName, 'create')) { $breadcrumbItems[] = ['label' => 'Créer']; }
+                    elseif (str_contains($routeName, 'edit')) { $breadcrumbItems[] = ['label' => 'Modifier']; }
+                } elseif (str_contains($routeName, 'settings')) {
+                    $breadcrumbItems[] = ['label' => 'Paramètres'];
+                } else {
+                    $breadcrumbItems[] = ['label' => 'Tableau de bord'];
+                }
+            } elseif ($routeName && str_starts_with($routeName, 'vendor.')) {
+                $breadcrumbItems[] = ['label' => 'Vendeur', 'route' => route('vendor.dashboard'), 'icon' => 'fas fa-shop'];
+
+                if (str_contains($routeName, 'products')) {
+                    $breadcrumbItems[] = ['label' => 'Produits'];
+                    if (str_contains($routeName, 'show')) { $breadcrumbItems[] = ['label' => 'Détails']; }
+                    elseif (str_contains($routeName, 'create')) { $breadcrumbItems[] = ['label' => 'Créer']; }
+                    elseif (str_contains($routeName, 'edit')) { $breadcrumbItems[] = ['label' => 'Modifier']; }
+                } elseif (str_contains($routeName, 'orders')) {
+                    $breadcrumbItems[] = ['label' => 'Commandes'];
+                    if (str_contains($routeName, 'show')) { $breadcrumbItems[] = ['label' => 'Détails']; }
+                    elseif (str_contains($routeName, 'edit')) { $breadcrumbItems[] = ['label' => 'Modifier']; }
+                    elseif (str_contains($routeName, 'invoice')) { $breadcrumbItems[] = ['label' => 'Facture']; }
+                    elseif (str_contains($routeName, 'print')) { $breadcrumbItems[] = ['label' => 'Impression']; }
+                } elseif (str_contains($routeName, 'customers')) {
+                    $breadcrumbItems[] = ['label' => 'Clients'];
+                    if (str_contains($routeName, 'show')) { $breadcrumbItems[] = ['label' => 'Détails']; }
+                    elseif (str_contains($routeName, 'create')) { $breadcrumbItems[] = ['label' => 'Créer']; }
+                    elseif (str_contains($routeName, 'edit')) { $breadcrumbItems[] = ['label' => 'Modifier']; }
+                } elseif (str_contains($routeName, 'pos')) {
+                    $breadcrumbItems[] = ['label' => 'POS'];
+                    if (str_contains($routeName, 'history')) { $breadcrumbItems[] = ['label' => 'Historique']; }
+                } elseif (str_contains($routeName, 'deliveries')) {
+                    $breadcrumbItems[] = ['label' => 'Livraisons'];
+                } elseif (str_contains($routeName, 'finance')) {
+                    $breadcrumbItems[] = ['label' => 'Finance'];
+                    if (str_contains($routeName, 'expenses')) { $breadcrumbItems[] = ['label' => 'Dépenses']; }
+                    elseif (str_contains($routeName, 'sales')) { $breadcrumbItems[] = ['label' => 'Ventes']; }
+                } elseif (str_contains($routeName, 'reports')) {
+                    $breadcrumbItems[] = ['label' => 'Rapports'];
+                    if (str_contains($routeName, 'sales')) { $breadcrumbItems[] = ['label' => 'Ventes']; }
+                    elseif (str_contains($routeName, 'products')) { $breadcrumbItems[] = ['label' => 'Produits']; }
+                } else {
+                    $breadcrumbItems[] = ['label' => 'Tableau de bord'];
+                }
+            } elseif ($routeName && str_starts_with($routeName, 'customer.')) {
+                $breadcrumbItems[] = ['label' => 'Mon espace', 'route' => route('dashboard'), 'icon' => 'fas fa-user'];
+
+                if (str_contains($routeName, 'orders')) {
+                    $breadcrumbItems[] = ['label' => 'Mes commandes'];
+                    if (str_contains($routeName, 'show')) { $breadcrumbItems[] = ['label' => 'Détails']; }
+                } elseif (str_contains($routeName, 'wishlist')) {
+                    $breadcrumbItems[] = ['label' => 'Wishlist'];
+                } elseif (str_contains($routeName, 'dashboard')) {
+                    $breadcrumbItems[] = ['label' => 'Tableau de bord'];
+                } else {
+                    $breadcrumbItems[] = ['label' => 'Mon profil'];
+                }
+            } elseif ($routeName === 'profile.show' || $routeName === 'profile.update' || $routeName === 'profile.password') {
+                $breadcrumbItems[] = ['label' => 'Mon compte'];
+                $breadcrumbItems[] = ['label' => 'Profil'];
+            } elseif ($routeName === 'contact') {
+                $breadcrumbItems[] = ['label' => 'Contact'];
+            } elseif ($routeName === 'faq') {
+                $breadcrumbItems[] = ['label' => 'FAQ'];
+            } elseif ($routeName === 'search') {
+                $breadcrumbItems[] = ['label' => 'Recherche'];
+            } elseif ($routeName === 'vendors.index') {
+                $breadcrumbItems[] = ['label' => 'Boutiques'];
+            } elseif ($routeName === 'vendors.show') {
+                $breadcrumbItems[] = ['label' => 'Boutiques'];
+                $breadcrumbItems[] = ['label' => 'Boutique'];
+            } elseif ($routeName === 'category') {
+                $breadcrumbItems[] = ['label' => 'Catégories'];
+                $breadcrumbItems[] = ['label' => 'Produit'];
+            } elseif ($routeName === 'product') {
+                $breadcrumbItems[] = ['label' => 'Produits'];
+                $breadcrumbItems[] = ['label' => 'Détails'];
+            } elseif ($routeName === 'cart.index') {
+                $breadcrumbItems[] = ['label' => 'Panier'];
+            } elseif ($routeName === 'checkout.success') {
+                $breadcrumbItems[] = ['label' => 'Commande'];
+                $breadcrumbItems[] = ['label' => 'Confirmation'];
+            } elseif ($routeName === 'login' || $routeName === 'register' || $routeName === 'password.request' || $routeName === 'password.reset') {
+                $breadcrumbItems[] = ['label' => 'Compte'];
+                $breadcrumbItems[] = ['label' => ucfirst(str_replace('-', ' ', $routeName))];
+            }
+
+            if ($routeName === 'home') {
+                $breadcrumbItems = [];
+            }
+        @endphp
+
+        @if(!empty($breadcrumbItems))
+            @include('partials.breadcrumbs', ['items' => $breadcrumbItems])
+        @endif
+
         {{-- Contenu principal --}}
         <main class="layout-main flex-1">
             @yield('content')

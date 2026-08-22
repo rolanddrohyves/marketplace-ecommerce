@@ -18,6 +18,17 @@
         </span>
     </header>
 
+    <nav class="marketplace-subnav" aria-label="Navigation admin rapide">
+        <a href="{{ route('admin.dashboard') }}" class="marketplace-subnav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><i class="fas fa-gauge-high"></i> Tableau de bord</a>
+        <a href="{{ route('admin.vendors.index') }}" class="marketplace-subnav-link {{ request()->routeIs('admin.vendors.*') ? 'active' : '' }}"><i class="fas fa-store"></i> Vendeurs</a>
+        <a href="{{ route('admin.subscription-alerts.index') }}" class="marketplace-subnav-link {{ request()->routeIs('admin.subscription-alerts.*') ? 'active' : '' }}"><i class="fas fa-bell"></i> Alertes</a>
+        <a href="{{ route('admin.users.index') }}" class="marketplace-subnav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}"><i class="fas fa-users"></i> Utilisateurs</a>
+        <a href="{{ route('admin.products.index') }}" class="marketplace-subnav-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}"><i class="fas fa-box-open"></i> Produits</a>
+        <a href="{{ route('admin.orders.index') }}" class="marketplace-subnav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}"><i class="fas fa-bag-shopping"></i> Commandes</a>
+        <a href="{{ route('admin.categories.index') }}" class="marketplace-subnav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}"><i class="fas fa-tags"></i> Catégories</a>
+        <a href="{{ route('admin.settings') }}" class="marketplace-subnav-link {{ request()->routeIs('admin.settings') ? 'active' : '' }}"><i class="fas fa-sliders"></i> Paramètres</a>
+    </nav>
+
     @php
         $salesChart = $chartData['values'] ?? [34, 42, 52, 61, 79, 68, 94];
         $salesLabels = $chartData['labels'] ?? ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];

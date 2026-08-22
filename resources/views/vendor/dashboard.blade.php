@@ -21,6 +21,39 @@
         </div>
     </header>
 
+    <nav class="marketplace-subnav" aria-label="Navigation vendeur rapide">
+        <a href="{{ route('vendor.dashboard') }}" class="marketplace-subnav-link {{ request()->routeIs('vendor.dashboard') ? 'active' : '' }}"><i class="fas fa-gauge-high"></i> Tableau de bord</a>
+        <a href="{{ route('vendor.products.index') }}" class="marketplace-subnav-link {{ request()->routeIs('vendor.products.*') ? 'active' : '' }}"><i class="fas fa-box-open"></i> Produits</a>
+        <a href="{{ route('vendor.orders.index') }}" class="marketplace-subnav-link {{ request()->routeIs('vendor.orders.*') ? 'active' : '' }}"><i class="fas fa-bag-shopping"></i> Commandes</a>
+        <a href="{{ route('vendor.customers.index') }}" class="marketplace-subnav-link {{ request()->routeIs('vendor.customers.*') ? 'active' : '' }}"><i class="fas fa-users"></i> Clients</a>
+        <a href="{{ route('vendor.pos.index') }}" class="marketplace-subnav-link {{ request()->routeIs('vendor.pos.*') ? 'active' : '' }}"><i class="fas fa-cash-register"></i> POS</a>
+        <a href="{{ route('vendor.finance') }}" class="marketplace-subnav-link {{ request()->routeIs('vendor.finance*') ? 'active' : '' }}"><i class="fas fa-chart-line"></i> Finance</a>
+        <a href="{{ route('vendor.subscription') }}" class="marketplace-subnav-link {{ request()->routeIs('vendor.subscription*') ? 'active' : '' }}"><i class="fas fa-credit-card"></i> Abonnement</a>
+        <a href="{{ route('vendor.reports') }}" class="marketplace-subnav-link {{ request()->routeIs('vendor.reports*') ? 'active' : '' }}"><i class="fas fa-file-lines"></i> Rapports</a>
+    </nav>
+
+    <div class="mb-6 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+        <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+            <div>
+                <span class="font-semibold text-slate-900">Statut boutique :</span>
+                <span class="ml-2 rounded-full px-2.5 py-1 text-xs font-semibold
+                    @if(($vendor->status ?? 'active') === 'active') bg-emerald-100 text-emerald-700
+                    @elseif(($vendor->status ?? 'active') === 'pending') bg-amber-100 text-amber-700
+                    @elseif(($vendor->status ?? 'active') === 'suspended') bg-rose-100 text-rose-700
+                    @else bg-slate-200 text-slate-700 @endif">
+                    {{
+                        ($vendor->status ?? 'active') === 'active' ? 'Active' :
+                        (($vendor->status ?? 'active') === 'pending' ? 'En attente' :
+                        (($vendor->status ?? 'active') === 'suspended' ? 'Suspendue' : 'Retirée'))
+                    }}
+                </span>
+            </div>
+            <div class="text-slate-500">
+                Paiement : {{ $vendor->payment_status ?? 'paid' }}
+            </div>
+        </div>
+    </div>
+
     <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div class="metric-card">
             <p class="metric-label">Produits</p>

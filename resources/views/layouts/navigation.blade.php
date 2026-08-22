@@ -1,253 +1,144 @@
-<nav x-data="{ mobileOpen: false }" class="premium-nav-shell">
-    <div class="premium-nav-inner">
-        <div class="premium-brand-wrap">
-            <a href="{{ route('home') }}" class="premium-brand">
-                <span class="premium-brand-icon"><i class="fas fa-store"></i></span>
-                <span class="premium-brand-label">{{ config('app.name') }}</span>
+@php
+    $currentUser = auth()->user();
+    $primaryLinks = [
+        ['label' => 'Accueil', 'route' => route('home'), 'icon' => 'fas fa-house'],
+        ['label' => 'Boutiques', 'route' => route('vendors.index'), 'icon' => 'fas fa-store'],
+        ['label' => 'Produits', 'route' => route('search'), 'icon' => 'fas fa-box-open'],
+        ['label' => 'Contact', 'route' => route('contact'), 'icon' => 'fas fa-envelope'],
+        ['label' => 'FAQ', 'route' => route('faq'), 'icon' => 'fas fa-circle-question'],
+    ];
+
+    if ($currentUser) {
+        if ($currentUser->isCustomer()) {
+            $primaryLinks[] = ['label' => 'Wishlist', 'route' => route('customer.wishlist'), 'icon' => 'fas fa-heart'];
+            $primaryLinks[] = ['label' => 'Mes commandes', 'route' => route('customer.orders'), 'icon' => 'fas fa-box'];
+        }
+
+        if ($currentUser->isVendor() || $currentUser->hasVendorAccount()) {
+            $primaryLinks[] = ['label' => 'Vendeur', 'route' => route('vendor.dashboard'), 'icon' => 'fas fa-shop'];
+        }
+
+        if ($currentUser->isSuperAdmin()) {
+            $primaryLinks[] = ['label' => 'Admin', 'route' => route('admin.dashboard'), 'icon' => 'fas fa-crown'];
+        }
+
+        $primaryLinks[] = ['label' => 'Mon compte', 'route' => route('profile.show'), 'icon' => 'fas fa-user'];
+    }
+
+    $categoryLinks = [
+        ['label' => 'Tech', 'route' => route('search', ['q' => 'tech']), 'icon' => 'fas fa-mobile-alt'],
+        ['label' => 'Téléphone', 'route' => route('search', ['q' => 'telephone']), 'icon' => 'fas fa-mobile-screen-button'],
+        ['label' => 'Électroménager', 'route' => route('search', ['q' => 'electromenager']), 'icon' => 'fas fa-house-laptop'],
+        ['label' => 'Maison', 'route' => route('search', ['q' => 'maison']), 'icon' => 'fas fa-couch'],
+        ['label' => 'Gaming', 'route' => route('search', ['q' => 'gaming']), 'icon' => 'fas fa-gamepad'],
+        ['label' => 'Beauté', 'route' => route('search', ['q' => 'beaute']), 'icon' => 'fas fa-spa'],
+    ];
+@endphp
+
+<nav x-data="{ mobileOpen: false }" class="border-b border-slate-200 bg-white shadow-sm">
+    <div class="bg-[#f5f5f5]">
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
+            <a href="{{ route('home') }}" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-slate-600">
+                <i class="fas fa-store text-[#f59e0b]"></i>
+                <span>Vendre sur Marketplace</span>
             </a>
-        </div>
 
-        <div class="premium-nav-center hidden md:flex">
-            @auth
-                <a href="{{ route('home') }}" class="premium-nav-item active">
-                    <i class="fas fa-house"></i>
-                    <span>Accueil</span>
-                </a>
-
-                @if(auth()->user()->isSuperAdmin())
-                    <div x-data="{ open: false }" class="relative">
-                        <button @click="open = !open" @click.away="open = false" class="premium-nav-item dropdown-trigger">
-                            <i class="fas fa-crown text-yellow-500"></i>
-                            <span>Admin</span>
-                            <i class="fas fa-chevron-down text-[10px]"></i>
-                        </button>
-                        <div x-show="open" x-transition class="premium-dropdown-menu">
-                            <a href="{{ route('admin.dashboard') }}" class="premium-dropdown-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-                            <a href="{{ route('admin.vendors.index') }}" class="premium-dropdown-item"><i class="fas fa-store"></i> Vendeurs</a>
-                            <a href="{{ route('admin.users.index') }}" class="premium-dropdown-item"><i class="fas fa-users"></i> Utilisateurs</a>
-                            <a href="{{ route('admin.categories.index') }}" class="premium-dropdown-item"><i class="fas fa-tags"></i> Catégories</a>
-                            <a href="{{ route('admin.products.index') }}" class="premium-dropdown-item"><i class="fas fa-boxes"></i> Produits</a>
-                            <a href="{{ route('admin.orders.index') }}" class="premium-dropdown-item"><i class="fas fa-shopping-cart"></i> Commandes</a>
-                            <a href="{{ route('admin.settings') }}" class="premium-dropdown-item"><i class="fas fa-cog"></i> Paramètres</a>
-                        </div>
-                    </div>
-                @endif
-
-                @if(auth()->user()->isVendor())
-                    <div x-data="{ open: false }" class="relative">
-                        <button @click="open = !open" @click.away="open = false" class="premium-nav-item dropdown-trigger">
-                            <i class="fas fa-store text-sky-600"></i>
-                            <span>Vendeur</span>
-                            <i class="fas fa-chevron-down text-[10px]"></i>
-                        </button>
-                        <div x-show="open" x-transition class="premium-dropdown-menu">
-                            <a href="{{ route('vendor.dashboard') }}" class="premium-dropdown-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-                            <a href="{{ route('vendor.products.index') }}" class="premium-dropdown-item"><i class="fas fa-box"></i> Produits</a>
-                            <a href="{{ route('vendor.orders.index') }}" class="premium-dropdown-item"><i class="fas fa-shopping-cart"></i> Commandes</a>
-                            <a href="{{ route('vendor.pos.index') }}" class="premium-dropdown-item"><i class="fas fa-cash-register"></i> POS</a>
-                            <a href="{{ route('vendor.customers.index') }}" class="premium-dropdown-item"><i class="fas fa-users"></i> Clients</a>
-                            <a href="{{ route('vendor.reports') }}" class="premium-dropdown-item"><i class="fas fa-chart-bar"></i> Rapports</a>
-                            <a href="{{ route('vendor.finance') }}" class="premium-dropdown-item"><i class="fas fa-wallet"></i> Finances</a>
-                        </div>
-                    </div>
-                @endif
-
-            @else
-                <a href="{{ route('home') }}" class="premium-nav-item active">
-                    <i class="fas fa-house"></i>
-                    <span>Accueil</span>
-                </a>
-                <a href="{{ route('login') }}" class="premium-nav-item">
-                    <i class="fas fa-sign-in-alt"></i>
-                    <span>Connexion</span>
-                </a>
-            @endauth
-        </div>
-
-        <div class="premium-actions">
-            @auth
-                @php
-                    $notifications = [];
-                    $unreadNotificationsCount = 0;
-
-                    if (\Illuminate\Support\Facades\Schema::hasTable('inbox_entries')) {
-                        $notifications = auth()->user()->inboxEntries()->limit(8)->get();
-                        $unreadNotificationsCount = auth()->user()->inboxEntries()->where('is_read', false)->count();
-                    }
-                @endphp
-
-                <a href="{{ route('cart.index') }}" class="premium-icon-button cart-button" aria-label="Panier">
-                    <i class="fas fa-cart-shopping"></i>
-                    <span id="cart-count" class="premium-badge-count">{{ collect(session('cart', []))->sum('quantity') }}</span>
-                </a>
-
-                <div class="relative">
-                    <button
-                        id="notifications-toggle"
-                        type="button"
-                        class="premium-icon-button"
-                        aria-label="Notifications"
-                        aria-expanded="false"
-                        data-mark-read-url="{{ route('notifications.read') }}"
-                        data-unread-count="{{ $unreadNotificationsCount }}"
-                    >
-                        <i class="fas fa-bell"></i>
-                        <span id="notifications-count" class="{{ $unreadNotificationsCount > 0 ? '' : 'hidden' }} premium-badge-count">{{ $unreadNotificationsCount }}</span>
-                    </button>
-
-                    <div id="notifications-panel" class="premium-notification-panel hidden" role="dialog" aria-label="Notifications">
-                        <div class="premium-notification-header">
-                            <div>
-                                <p class="premium-notification-title">Notifications</p>
-                                <span class="premium-notification-subtitle">{{ $unreadNotificationsCount }} non lues</span>
-                            </div>
-                            <button id="notifications-close" type="button" class="premium-notification-close" aria-label="Fermer les notifications">
-                                <i class="fas fa-xmark"></i>
-                            </button>
-                        </div>
-
-                        <div class="premium-notification-list">
-                            @forelse($notifications as $notification)
-                                <div class="premium-notification-item {{ $notification->is_read ? 'read' : 'unread' }}">
-                                    <span class="premium-notification-icon {{ $notification->is_read ? 'read' : 'unread' }}">
-                                        <i class="{{ $notification->icon ?: 'fas fa-bell' }}"></i>
-                                    </span>
-                                    <div class="premium-notification-body">
-                                        <p class="premium-notification-item-title">{{ $notification->title }}</p>
-                                        <p class="premium-notification-item-message">{{ $notification->message }}</p>
-                                        <span class="premium-notification-time">{{ $notification->created_at->diffForHumans() }}</span>
-                                    </div>
-                                </div>
-                            @empty
-                                <div class="premium-notification-item read">
-                                    <span class="premium-notification-icon read"><i class="fas fa-check-circle"></i></span>
-                                    <div class="premium-notification-body">
-                                        <p class="premium-notification-item-title">Aucune notification</p>
-                                        <p class="premium-notification-item-message">Vous êtes à jour pour le moment.</p>
-                                    </div>
-                                </div>
-                            @endforelse
-                        </div>
-                    </div>
-                </div>
-
-                <div class="relative" x-data="{ open: false }">
-                    <button @click="open = !open" @click.away="open = false" class="premium-user-card">
-                        <span class="premium-user-avatar">{{ substr(auth()->user()->name, 0, 1) }}</span>
-                        <span class="premium-user-name">{{ auth()->user()->name }}</span>
-                    </button>
-
-                    <div x-show="open" x-transition class="premium-user-menu">
-                        <div class="premium-user-menu-header">
-                            <p>{{ auth()->user()->name }}</p>
-                            <span>{{ auth()->user()->email }}</span>
-                        </div>
-                        <a href="{{ route('profile.show') }}" class="premium-menu-link"><i class="fas fa-user"></i> Profil</a>
-                        @if(auth()->user()->isCustomer())
-                            <a href="{{ route('customer.wishlist') }}" class="premium-menu-link"><i class="fas fa-heart"></i> Wishlist</a>
-                        @endif
-                        @if(auth()->user()->isVendor())
-                            <a href="{{ route('vendor.dashboard') }}" class="premium-menu-link"><i class="fas fa-tachometer-alt"></i> Dashboard Vendeur</a>
-                        @endif
-                        @if(auth()->user()->isSuperAdmin())
-                            <a href="{{ route('admin.dashboard') }}" class="premium-menu-link"><i class="fas fa-crown text-yellow-500"></i> Dashboard Admin</a>
-                        @endif
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="premium-menu-link danger"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
-                        </form>
-                    </div>
-                </div>
-            @else
-                <a href="{{ route('login') }}" class="premium-login-btn">Connexion</a>
-                <a href="{{ route('register') }}" class="premium-register-btn">S'inscrire</a>
-            @endauth
-
-            <button id="mobile-menu-toggle" @click="mobileOpen = !mobileOpen" class="md:hidden premium-mobile-toggle" aria-label="Ouvrir le menu">
-                <i class="fas fa-bars"></i>
-            </button>
+            <div class="hidden items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 md:flex">
+                <span>Marketplace</span>
+                <span class="text-slate-300">•</span>
+                <span>Livraison rapide</span>
+                <span class="text-slate-300">•</span>
+                <span>Paiement sécurisé</span>
+            </div>
         </div>
     </div>
 
-    {{-- Menu mobile --}}
-    <div id="mobile-menu" x-show="mobileOpen" x-cloak
-         x-transition:enter="transition ease-out duration-200"
-         x-transition:enter-start="opacity-0 -translate-y-4"
-         x-transition:enter-end="opacity-100 translate-y-0"
-         class="md:hidden bg-white border-t border-gray-200 shadow-lg">
-        <div class="px-4 py-2 space-y-1">
-            <a href="{{ route('home') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-700">
-                <i class="fas fa-home mr-2"></i> Accueil
+    <div class="bg-white">
+        <div class="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
+            <a href="{{ route('home') }}" class="inline-flex items-center gap-2 text-2xl font-black tracking-[-0.08em] text-slate-900 sm:text-3xl">
+                <span>Marketplace</span>
+                <span class="text-[#f59e0b]">.</span>
             </a>
 
+            <form action="{{ route('search') }}" method="GET" class="hidden flex-1 items-center gap-3 lg:flex">
+                <div class="flex w-full items-center gap-3 rounded-full border border-slate-200 bg-slate-50 px-4 py-3 shadow-sm transition focus-within:border-[#f59e0b] focus-within:bg-white">
+                    <i class="fas fa-magnifying-glass text-slate-400"></i>
+                    <input type="search" name="q" value="{{ request('q') }}" placeholder="Rechercher un produit, une marque..." class="w-full border-0 bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400" aria-label="Rechercher" />
+                </div>
+                <button type="submit" class="inline-flex items-center justify-center rounded-full bg-[#f59e0b] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-orange-200 transition hover:bg-[#e48a00]">
+                    Rechercher
+                </button>
+            </form>
+
+            <nav class="hidden items-center gap-1 xl:flex">
+                @foreach($primaryLinks as $link)
+                    <a href="{{ $link['route'] }}" class="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900">
+                        <i class="{{ $link['icon'] }} text-xs"></i>
+                        <span>{{ $link['label'] }}</span>
+                    </a>
+                @endforeach
+            </nav>
+
+            <div class="ml-auto flex items-center gap-2">
+                @auth
+                    <a href="{{ route('cart.index') }}" class="relative inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50">
+                        <i class="fas fa-cart-shopping text-slate-600"></i>
+                        <span class="hidden sm:inline">Panier</span>
+                        <span class="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#f59e0b] px-1 text-[10px] font-bold text-white">
+                            {{ collect(session('cart', []))->sum('quantity') }}
+                        </span>
+                    </a>
+
+                    <a href="{{ route('profile.show') }}" class="hidden rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 sm:inline-flex sm:items-center sm:gap-2">
+                        <i class="fas fa-user"></i>
+                        <span>Mon compte</span>
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Connexion</span>
+                    </a>
+                    <a href="{{ route('register') }}" class="hidden items-center gap-2 rounded-full bg-[#f59e0b] px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-orange-200 transition hover:bg-[#e48a00] sm:inline-flex">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Inscription</span>
+                    </a>
+                @endauth
+
+                <button type="button" @click="mobileOpen = !mobileOpen" class="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white p-2.5 text-slate-700 xl:hidden" aria-label="Ouvrir le menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="border-t border-slate-200 bg-slate-50/70">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
+            @foreach($categoryLinks as $category)
+                <a href="{{ $category['route'] }}" class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-orange-200 hover:text-[#f59e0b]">
+                    <i class="{{ $category['icon'] }} text-[11px]"></i>
+                    <span>{{ $category['label'] }}</span>
+                </a>
+            @endforeach
+        </div>
+    </div>
+
+    <div id="mobile-menu" x-show="mobileOpen" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" class="border-t border-slate-200 bg-white xl:hidden">
+        <div class="mx-auto max-w-7xl space-y-1 px-4 py-3 sm:px-6 lg:px-8">
+            @foreach($primaryLinks as $link)
+                <a href="{{ $link['route'] }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900">
+                    <i class="{{ $link['icon'] }} w-4 text-center text-slate-500"></i>
+                    <span>{{ $link['label'] }}</span>
+                </a>
+            @endforeach
+
             @auth
-                @if(auth()->user()->isSuperAdmin())
-                    <div class="border-t border-gray-100 pt-2 mt-2">
-                        <p class="px-3 py-1 text-xs font-semibold text-gray-400 uppercase">Administration</p>
-                        <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-700">
-                            <i class="fas fa-tachometer-alt mr-2"></i> Dashboard Admin
-                        </a>
-                        <a href="{{ route('admin.vendors.index') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-700">
-                            <i class="fas fa-store mr-2"></i> Vendeurs
-                        </a>
-                        <a href="{{ route('admin.orders.index') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-700">
-                            <i class="fas fa-shopping-cart mr-2"></i> Commandes
-                        </a>
-                    </div>
-                @endif
-
-                @if(auth()->user()->isVendor())
-                    <div class="border-t border-gray-100 pt-2 mt-2">
-                        <p class="px-3 py-1 text-xs font-semibold text-gray-400 uppercase">Boutique</p>
-                        <a href="{{ route('vendor.dashboard') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-700">
-                            <i class="fas fa-tachometer-alt mr-2"></i> Dashboard Vendeur
-                        </a>
-                        <a href="{{ route('vendor.products.index') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-700">
-                            <i class="fas fa-box mr-2"></i> Produits
-                        </a>
-                        <a href="{{ route('vendor.orders.index') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-700">
-                            <i class="fas fa-shopping-cart mr-2"></i> Commandes
-                        </a>
-                        <a href="{{ route('vendor.pos.index') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-700">
-                            <i class="fas fa-cash-register mr-2"></i> POS
-                        </a>
-                        <a href="{{ route('vendor.customers.index') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-700">
-                            <i class="fas fa-users mr-2"></i> Clients
-                        </a>
-                        <a href="{{ route('vendor.reports') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-700">
-                            <i class="fas fa-chart-bar mr-2"></i> Rapports
-                        </a>
-                        <a href="{{ route('vendor.finance') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-700">
-                            <i class="fas fa-wallet mr-2"></i> Finances
-                        </a>
-                    </div>
-                @endif
-
-                <div class="border-t border-gray-100 pt-2 mt-2">
-                    <a href="{{ route('profile.show') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-700">
-                        <i class="fas fa-user mr-2"></i> Profil
-                    </a>
-                    @if(auth()->user()->isCustomer())
-                        <a href="{{ route('customer.wishlist') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-700">
-                            <i class="fas fa-heart mr-2"></i> Wishlist
-                        </a>
-                    @endif
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-red-50 text-red-600">
-                            <i class="fas fa-sign-out-alt mr-2"></i> Déconnexion
-                        </button>
-                    </form>
-                </div>
-            @else
-                <div class="border-t border-gray-100 pt-2 mt-2">
-                    <a href="{{ route('login') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-700">
-                        <i class="fas fa-sign-in-alt mr-2"></i> Connexion
-                    </a>
-                    <a href="{{ route('register') }}" class="block px-3 py-2 rounded-lg bg-blue-600 text-white text-center">
-                        <i class="fas fa-user-plus mr-2"></i> S'inscrire
-                    </a>
-                </div>
+                <form method="POST" action="{{ route('logout') }}" class="pt-2">
+                    @csrf
+                    <button type="submit" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-red-600 transition hover:bg-red-50">
+                        <i class="fas fa-sign-out-alt w-4 text-center"></i>
+                        <span>Déconnexion</span>
+                    </button>
+                </form>
             @endauth
         </div>
     </div>

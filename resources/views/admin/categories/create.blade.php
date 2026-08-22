@@ -45,8 +45,8 @@
                     @error('color')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label for="icon" class="mb-2 block text-sm font-semibold text-slate-700">Icône (emoji)</label>
-                    <input type="text" name="icon" id="icon" value="{{ old('icon', '📦') }}" class="w-full" placeholder="ex: 📱">
+                    <label for="icon" class="mb-2 block text-sm font-semibold text-slate-700">Icône Font Awesome</label>
+                    <input type="text" name="icon" id="icon" value="{{ old('icon', 'fas fa-box') }}" class="w-full" placeholder="ex: fas fa-mobile-alt">
                     @error('icon')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div class="md:col-span-2 flex flex-wrap gap-6">

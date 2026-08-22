@@ -93,19 +93,18 @@
                         <dt class="text-xs font-bold uppercase tracking-[0.08em] text-slate-500">Dernier achat</dt>
                         <dd class="mt-2 text-sm font-semibold text-slate-900">{{ $lastPurchaseDate ? \Carbon\Carbon::parse($lastPurchaseDate)->format('d/m/Y H:i') : 'Aucun achat' }}</dd>
                     </div>
-                        @if($product->weight || $product->length || $product->width || $product->height)
-                            <div class="md:col-span-2 rounded-2xl bg-slate-50 p-4">
-                                <dt class="text-xs font-bold uppercase tracking-[0.08em] text-slate-500">Dimensions / Poids</dt>
-                                <dd class="mt-2 text-sm text-slate-700">
-                                    @if($product->weight) Poids: {{ $product->weight }} kg @endif
-                                    @if($product->length && $product->width && $product->height)
-                                        @if($product->weight) • @endif
-                                        Dimensions: {{ $product->length }} × {{ $product->width }} × {{ $product->height }} cm
-                                    @endif
-                                </dd>
-                            </div>
-                        @endif
-                    @endif
+                       @if($product->weight || $product->length || $product->width || $product->height)
+                           <div class="md:col-span-2 rounded-2xl bg-slate-50 p-4">
+                               <dt class="text-xs font-bold uppercase tracking-[0.08em] text-slate-500">Dimensions / Poids</dt>
+                               <dd class="mt-2 text-sm text-slate-700">
+                                   @if($product->weight) Poids: {{ $product->weight }} kg @endif
+                                   @if($product->length && $product->width && $product->height)
+                                       @if($product->weight) • @endif
+                                       Dimensions: {{ $product->length }} × {{ $product->width }} × {{ $product->height }} cm
+                                   @endif
+                               </dd>
+                           </div>
+                       @endif
                 </dl>
             </div>
         </div>

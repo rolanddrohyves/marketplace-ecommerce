@@ -110,7 +110,7 @@ class Product extends Model
         if ($this->image) {
             return asset('storage/' . $this->image);
         }
-        return asset('images/default-product.png');
+        return asset('images/default-product.svg');
     }
 
     public function getImagesUrlsAttribute()

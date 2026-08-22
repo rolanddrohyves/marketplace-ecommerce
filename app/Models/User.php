@@ -76,6 +76,11 @@ class User extends Authenticatable
         return $this->hasRole('customer');
     }
 
+    public function isVisitor(): bool
+    {
+        return $this->hasRole('visitor');
+    }
+
     /**
      * Vérifications de statut vendeur
      */

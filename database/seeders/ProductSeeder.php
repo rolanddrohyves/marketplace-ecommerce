@@ -395,6 +395,106 @@ class ProductSeeder extends Seeder
             ]);
         }
 
-        $this->command->info('✅ ' . count($products) . ' produits high-tech créés avec succès !');
+        $imageDir = public_path('storage/products');
+        if (!is_dir($imageDir)) {
+            mkdir($imageDir, 0777, true);
+        }
+
+        $productImages = [
+            'products/smartwatch-elite.svg',
+            'products/smartwatch-elite-detail.svg',
+        ];
+
+        foreach ($productImages as $imagePath) {
+            $filePath = public_path('storage/' . $imagePath);
+            $directory = dirname($filePath);
+            if (!is_dir($directory)) {
+                mkdir($directory, 0777, true);
+            }
+
+            if (!file_exists($filePath)) {
+                $svg = <<<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" role="img" aria-label="Smartwatch Elite Pro">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="900" fill="url(#bg)"/>
+  <rect x="110" y="120" width="680" height="640" rx="42" fill="#f1f5f9"/>
+  <rect x="170" y="180" width="560" height="520" rx="30" fill="#f8fafc"/>
+  <circle cx="450" cy="420" r="170" fill="#dbeafe"/>
+  <rect x="350" y="255" width="200" height="330" rx="28" fill="#0f172a"/>
+  <rect x="335" y="318" width="230" height="204" rx="20" fill="url(#accent)"/>
+  <rect x="380" y="240" width="140" height="60" rx="18" fill="#0f172a"/>
+  <rect x="290" y="640" width="320" height="35" rx="17" fill="#0f172a"/>
+  <rect x="245" y="705" width="410" height="30" rx="15" fill="url(#accent)"/>
+  <text x="370" y="390" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#0f172a">SMART</text>
+  <text x="365" y="440" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#0f172a">WATCH</text>
+</svg>
+SVG;
+
+                if (str_contains($imagePath, 'detail')) {
+                    $svg = <<<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" role="img" aria-label="Smartwatch Elite Pro detail">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="900" fill="url(#bg)"/>
+  <rect x="135" y="130" width="630" height="630" rx="40" fill="#f8fafc"/>
+  <rect x="210" y="170" width="480" height="530" rx="30" fill="#ffffff"/>
+  <rect x="250" y="230" width="400" height="195" rx="22" fill="#e2e8f0"/>
+  <rect x="250" y="470" width="400" height="140" rx="25" fill="#0f172a"/>
+  <rect x="295" y="255" width="310" height="135" rx="22" fill="url(#bg)"/>
+  <rect x="315" y="500" width="270" height="80" rx="16" fill="#f59e0b"/>
+  <text x="333" y="285" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#0f172a">ELITE</text>
+  <text x="300" y="540" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#ffffff">AI FITNESS</text>
+</svg>
+SVG;
+                }
+
+                file_put_contents($filePath, $svg);
+            }
+        }
+
+        $category = Category::where('name', 'Accessoires Téléphonie')->first();
+
+        Product::updateOrCreate(
+            ['sku' => 'WATCH-ELITE-001'],
+            [
+                'vendor_id' => $vendor->id,
+                'category_id' => $category ? $category->id : null,
+                'name' => 'Smartwatch Elite Pro',
+                'description' => 'Smartwatch Elite Pro avec écran AMOLED 1.9 pouces, suivi du sommeil, GPS intégré et autonomie de 7 jours. Design premium pour sport et quotidien.',
+                'short_description' => 'Montre connectée premium avec suivi fitness et design élégant.',
+                'price' => 240000,
+                'compare_price' => 280000,
+                'stock' => 18,
+                'min_stock' => 4,
+                'sku' => 'WATCH-ELITE-001',
+                'is_active' => true,
+                'is_featured' => true,
+                'image' => 'products/smartwatch-elite.svg',
+                'images' => [
+                    'products/smartwatch-elite.svg',
+                    'products/smartwatch-elite-detail.svg',
+                ],
+                'views' => rand(50, 900),
+                'sales_count' => rand(15, 220),
+                'rating' => 4.8,
+                'rating_count' => rand(25, 120)
+            ]
+        );
+
+        $this->command->info(count($products) . ' produits high-tech créés avec succès !');
+        $this->command->info('Produit visuel ajouté : Smartwatch Elite Pro');
     }
 }

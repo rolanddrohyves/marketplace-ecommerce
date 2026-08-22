@@ -14,7 +14,7 @@ class CategorySeeder extends Seeder
             [
                 'name' => 'Téléphones et Smartphones',
                 'description' => 'Smartphones Android et iOS, téléphones portables',
-                'icon' => '📱',
+                'icon' => 'fas fa-mobile-alt',
                 'color' => 'bg-blue-100',
                 'is_active' => true,
                 'is_featured' => true
@@ -22,7 +22,7 @@ class CategorySeeder extends Seeder
             [
                 'name' => 'Ordinateurs et Tablettes',
                 'description' => 'PC portables, tours, tablettes tactiles',
-                'icon' => '💻',
+                'icon' => 'fas fa-laptop',
                 'color' => 'bg-indigo-100',
                 'is_active' => true,
                 'is_featured' => true
@@ -30,7 +30,7 @@ class CategorySeeder extends Seeder
             [
                 'name' => 'Accessoires Informatiques',
                 'description' => 'Souris, claviers, câbles, adaptateurs',
-                'icon' => '🖱️',
+                'icon' => 'fas fa-mouse-pointer',
                 'color' => 'bg-gray-100',
                 'is_active' => true,
                 'is_featured' => false
@@ -38,7 +38,7 @@ class CategorySeeder extends Seeder
             [
                 'name' => 'Périphériques Audio',
                 'description' => 'Casques, écouteurs, enceintes Bluetooth',
-                'icon' => '🎧',
+                'icon' => 'fas fa-headphones',
                 'color' => 'bg-purple-100',
                 'is_active' => true,
                 'is_featured' => true
@@ -46,7 +46,7 @@ class CategorySeeder extends Seeder
             [
                 'name' => 'Stockage et Mémoire',
                 'description' => 'Disques durs, SSD, clés USB, cartes mémoire',
-                'icon' => '💾',
+                'icon' => 'fas fa-hdd',
                 'color' => 'bg-cyan-100',
                 'is_active' => true,
                 'is_featured' => false
@@ -54,7 +54,7 @@ class CategorySeeder extends Seeder
             [
                 'name' => 'Réseau et Connectivité',
                 'description' => 'Routeurs, modems, câbles réseau, répéteurs WiFi',
-                'icon' => '🌐',
+                'icon' => 'fas fa-wifi',
                 'color' => 'bg-green-100',
                 'is_active' => true,
                 'is_featured' => false
@@ -62,7 +62,7 @@ class CategorySeeder extends Seeder
             [
                 'name' => 'Accessoires Téléphonie',
                 'description' => 'Coques, protecteurs d\'écran, chargeurs',
-                'icon' => '📲',
+                'icon' => 'fas fa-bolt',
                 'color' => 'bg-pink-100',
                 'is_active' => true,
                 'is_featured' => false
@@ -70,7 +70,7 @@ class CategorySeeder extends Seeder
             [
                 'name' => 'Gaming et Divertissement',
                 'description' => 'Consoles, jeux, accessoires gaming',
-                'icon' => '🎮',
+                'icon' => 'fas fa-gamepad',
                 'color' => 'bg-red-100',
                 'is_active' => true,
                 'is_featured' => true

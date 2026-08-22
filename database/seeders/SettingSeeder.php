@@ -294,9 +294,9 @@ class SettingSeeder extends Seeder
         // ============================================
         // AFFICHAGE DES INFORMATIONS
         // ============================================
-        $this->command->info('✅ ' . count($settings) . ' paramètres créés avec succès !');
+        $this->command->info(count($settings) . ' paramètres créés avec succès !');
         $this->command->newLine();
-        $this->command->info('📊 Groupes de paramètres :');
+        $this->command->info('Groupes de paramètres :');
         $this->command->table(
             ['Groupe', 'Nombre de paramètres'],
             [

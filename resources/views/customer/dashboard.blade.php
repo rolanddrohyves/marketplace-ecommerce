@@ -15,6 +15,13 @@
         </a>
     </div>
 
+    <nav class="marketplace-subnav" aria-label="Navigation client rapide">
+        <a href="{{ route('customer.dashboard') }}" class="marketplace-subnav-link {{ request()->routeIs('customer.dashboard') ? 'active' : '' }}"><i class="fas fa-gauge-high"></i> Tableau de bord</a>
+        <a href="{{ route('customer.orders') }}" class="marketplace-subnav-link {{ request()->routeIs('customer.orders*') ? 'active' : '' }}"><i class="fas fa-box"></i> Mes commandes</a>
+        <a href="{{ route('customer.wishlist') }}" class="marketplace-subnav-link {{ request()->routeIs('customer.wishlist') ? 'active' : '' }}"><i class="fas fa-heart"></i> Wishlist</a>
+        <a href="{{ route('profile.show') }}" class="marketplace-subnav-link {{ request()->routeIs('profile.show') || request()->routeIs('profile.update') || request()->routeIs('profile.password') ? 'active' : '' }}"><i class="fas fa-user"></i> Mon profil</a>
+    </nav>
+
     <div class="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <div class="metric-card">
             <p class="metric-label">Commandes</p>

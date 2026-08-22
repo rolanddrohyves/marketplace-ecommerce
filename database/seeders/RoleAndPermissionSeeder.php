@@ -99,18 +99,25 @@ class RoleAndPermissionSeeder extends Seeder
             'add to cart',
         ]);
 
+        // 4. Rôle Visiteur
+        $visitorRole = Role::firstOrCreate(['name' => 'visitor']);
+        $visitorRole->syncPermissions([
+            'view products',
+        ]);
+
         // ============================================
         // AFFICHAGE DES INFORMATIONS
         // ============================================
-        $this->command->info('✅ Rôles et permissions créés avec succès !');
+        $this->command->info('Rôles et permissions créés avec succès !');
         $this->command->newLine();
-        $this->command->info('📋 Rôles créés :');
+        $this->command->info('Rôles créés :');
         $this->command->table(
             ['Rôle', 'Permissions'],
             [
                 ['Super-Admin', count(Permission::all()) . ' permissions'],
                 ['Vendeur', $vendorRole->permissions->count() . ' permissions'],
                 ['Client', $customerRole->permissions->count() . ' permissions'],
+                ['Visiteur', $visitorRole->permissions->count() . ' permissions'],
             ]
         );
     }

@@ -149,7 +149,7 @@
             @forelse($categories as $category)
                 <a href="{{ route('category', $category->slug) }}" class="jumia-category group">
                     <div class="jumia-category-icon {{ $category->color ?? 'bg-orange-50 text-[#f68b1e]' }}">
-                        {{ $category->icon ?? '📦' }}
+                        <i class="{{ $category->icon ?? 'fas fa-box' }}"></i>
                     </div>
                     <span>{{ $category->name }}</span>
                 </a>
@@ -191,7 +191,7 @@
                             @if($product->image)
                                 <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}">
                             @else
-                                <span>📦</span>
+                                <i class="fas fa-box-open text-3xl text-slate-400"></i>
                             @endif
                             @if($product->compare_price > 0 && $discountPercent > 0)
                                 <span class="jumia-badge">-{{ $discountPercent }}%</span>
@@ -247,7 +247,7 @@
                         @if($product->image)
                             <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}">
                         @else
-                            <span>📦</span>
+                            <i class="fas fa-box-open text-3xl text-slate-400"></i>
                         @endif
                         @if($product->compare_price > 0 && $discountPercent > 0)
                             <span class="jumia-badge subtle">-{{ $discountPercent }}%</span>

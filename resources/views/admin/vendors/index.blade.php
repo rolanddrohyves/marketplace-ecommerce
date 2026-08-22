@@ -25,6 +25,13 @@
         </div>
     @endif
 
+    @php
+        $activeVendorsCount = collect($vendors)->filter(fn($vendor) => ($vendor->status ?? 'active') === 'active')->count();
+        $pendingVendorsCount = collect($vendors)->filter(fn($vendor) => ($vendor->status ?? 'active') === 'pending')->count();
+        $suspendedVendorsCount = collect($vendors)->filter(fn($vendor) => ($vendor->status ?? 'active') === 'suspended')->count();
+        $withdrawnVendorsCount = collect($vendors)->filter(fn($vendor) => ($vendor->status ?? 'active') === 'withdrawn')->count();
+    @endphp
+
     <div class="kpi-strip mb-6">
         <div class="metric-card">
             <div class="metric-label">Vendeurs</div>
@@ -33,18 +40,23 @@
         </div>
         <div class="metric-card">
             <div class="metric-label">Actifs</div>
-            <div class="metric-value text-emerald-700">{{ collect($vendors)->filter(fn($vendor) => ($vendor->is_active ?? false) && ($vendor->is_verified ?? false))->count() }}</div>
+            <div class="metric-value text-emerald-700">{{ $activeVendorsCount }}</div>
             <div class="metric-meta">Plateforme ouverte</div>
         </div>
         <div class="metric-card">
             <div class="metric-label">En attente</div>
-            <div class="metric-value text-amber-700">{{ collect($vendors)->filter(fn($vendor) => !($vendor->is_verified ?? false))->count() }}</div>
-            <div class="metric-meta">Validation requise</div>
+            <div class="metric-value text-amber-700">{{ $pendingVendorsCount }}</div>
+            <div class="metric-meta">Validation / paiement</div>
         </div>
         <div class="metric-card">
             <div class="metric-label">Suspendus</div>
-            <div class="metric-value text-rose-700">{{ collect($vendors)->filter(fn($vendor) => !($vendor->is_active ?? false))->count() }}</div>
-            <div class="metric-meta">À réactiver</div>
+            <div class="metric-value text-rose-700">{{ $suspendedVendorsCount }}</div>
+            <div class="metric-meta">Abonnement bloqué</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Retirés</div>
+            <div class="metric-value text-slate-700">{{ $withdrawnVendorsCount }}</div>
+            <div class="metric-meta">Sortis de la plateforme</div>
         </div>
     </div>
 
@@ -75,6 +87,7 @@
                         <th>Email</th>
                         <th>Ville</th>
                         <th>Inscription</th>
+                        <th>Fin abonnement</th>
                         <th>Statut</th>
                         <th>Produits</th>
                         <th>Actions</th>
@@ -82,6 +95,34 @@
                 </thead>
                 <tbody>
                     @foreach($vendors as $vendor)
+                        @php
+                            $statusClass = 'bg-slate-100 text-slate-700';
+                            $statusLabel = $vendor->status ?? 'pending';
+
+                            if ($vendor->status === 'active') {
+                                $statusClass = 'bg-emerald-100 text-emerald-700';
+                                $statusLabel = 'Actif';
+                            } elseif ($vendor->status === 'pending') {
+                                $statusClass = 'bg-amber-100 text-amber-700';
+                                $statusLabel = 'En attente';
+                            } elseif ($vendor->status === 'suspended') {
+                                $statusClass = 'bg-rose-100 text-rose-700';
+                                $statusLabel = 'Suspendu';
+                            } elseif ($vendor->status === 'withdrawn') {
+                                $statusClass = 'bg-slate-200 text-slate-700';
+                                $statusLabel = 'Retiré';
+                            } elseif ($vendor->is_active && $vendor->is_verified) {
+                                $statusClass = 'bg-emerald-100 text-emerald-700';
+                                $statusLabel = 'Actif';
+                            } elseif ($vendor->is_verified) {
+                                $statusClass = 'bg-amber-100 text-amber-700';
+                                $statusLabel = 'En attente';
+                            } else {
+                                $statusClass = 'bg-rose-100 text-rose-700';
+                                $statusLabel = 'Inactif';
+                            }
+                        @endphp
+
                         <tr>
                             <td>
                                 <div class="flex items-center gap-3">
@@ -97,31 +138,48 @@
                             <td class="text-slate-600">{{ $vendor->email }}</td>
                             <td class="text-slate-600">{{ $vendor->city ?? 'N/A' }}</td>
                             <td class="text-slate-600">{{ $vendor->created_at ? $vendor->created_at->format('d/m/Y') : '—' }}</td>
+                            <td class="text-slate-600">
+                                @if($vendor->subscription_ends_at)
+                                    <div class="font-semibold {{ $vendor->subscription_ends_at->isPast() ? 'text-rose-600' : ($vendor->subscription_ends_at->diffInDays(now()) <= 7 ? 'text-amber-600' : 'text-emerald-600') }}">
+                                        {{ $vendor->subscription_ends_at->format('d/m/Y') }}
+                                    </div>
+                                    <div class="text-[11px] text-slate-500">{{ $vendor->subscription_ends_at->diffForHumans() }}</div>
+                                @else
+                                    <span class="text-slate-400">—</span>
+                                @endif
+                            </td>
                             <td>
-                                <span class="status-pill {{ ($vendor->is_active && $vendor->is_verified) ? 'bg-emerald-100 text-emerald-700' : (($vendor->is_verified) ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700') }}">
-                                    {{ ($vendor->is_active && $vendor->is_verified) ? 'Actif' : (($vendor->is_verified) ? 'En attente' : 'Inactif') }}
-                                </span>
+                                <span class="status-pill {{ $statusClass }}">{{ $statusLabel }}</span>
                             </td>
                             <td class="text-slate-600">{{ $vendor->products_count ?? 0 }}</td>
                             <td>
-                                <div class="admin-table-actions">
-                                    <a href="{{ route('admin.vendors.show', $vendor) }}" title="Voir"><i class="fas fa-eye"></i></a>
-                                    <a href="{{ route('admin.vendors.edit', $vendor) }}" title="Modifier"><i class="fas fa-edit"></i></a>
-                                    @if(!$vendor->is_verified)
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <a href="{{ route('admin.vendors.show', $vendor) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900" title="Voir"><i class="fas fa-eye"></i></a>
+                                    <a href="{{ route('admin.vendors.edit', $vendor) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900" title="Modifier"><i class="fas fa-edit"></i></a>
+
+                                    @if($vendor->status !== 'active' && !$vendor->deleted_at)
                                         <form action="{{ route('admin.vendors.approve', $vendor) }}" method="POST" class="inline">
                                             @csrf
-                                            <button type="submit" title="Valider"><i class="fas fa-check-circle"></i></button>
+                                            <button type="submit" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100" title="Valider"><i class="fas fa-check-circle"></i></button>
                                         </form>
                                     @endif
-                                    @if($vendor->is_active)
+
+                                    @if($vendor->status === 'active')
                                         <form action="{{ route('admin.vendors.suspend', $vendor) }}" method="POST" class="inline">
                                             @csrf
-                                            <button type="submit" title="Suspendre"><i class="fas fa-pause-circle"></i></button>
+                                            <button type="submit" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100" title="Suspendre"><i class="fas fa-pause-circle"></i></button>
                                         </form>
-                                    @else
+                                    @elseif($vendor->status === 'suspended' || !$vendor->is_active)
                                         <form action="{{ route('admin.vendors.activate', $vendor) }}" method="POST" class="inline">
                                             @csrf
-                                            <button type="submit" title="Activer"><i class="fas fa-play-circle"></i></button>
+                                            <button type="submit" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100" title="Activer"><i class="fas fa-play-circle"></i></button>
+                                        </form>
+                                    @endif
+
+                                    @if($vendor->status !== 'withdrawn' && !$vendor->deleted_at)
+                                        <form action="{{ route('admin.vendors.withdraw', $vendor) }}" method="POST" class="inline">
+                                            @csrf
+                                            <button type="submit" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100" title="Retirer"><i class="fas fa-user-slash"></i></button>
                                         </form>
                                     @endif
                                 </div>

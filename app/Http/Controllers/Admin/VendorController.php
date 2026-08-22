@@ -67,32 +67,48 @@ class VendorController extends Controller
 
     public function destroy(Vendor $vendor)
     {
-        $vendor->delete();
+        $vendor->softDelete();
         return redirect()->route('admin.vendors.index')
-            ->with('success', 'Vendeur supprimé avec succès.');
+            ->with('success', 'Vendeur retiré de la plateforme avec succès.');
     }
 
     public function approve(Vendor $vendor)
     {
-        $vendor->update([
-            'is_verified' => true,
-            'is_active' => true,
-            'approved_at' => now(),
-        ]);
+        $vendor->approve();
 
         return redirect()->back()->with('success', 'Vendeur approuvé avec succès.');
     }
 
     public function suspend(Vendor $vendor)
     {
-        $vendor->update(['is_active' => false]);
+        $vendor->suspend('Suspendu par l\'administrateur');
         return redirect()->back()->with('success', 'Vendeur suspendu.');
     }
 
     public function activate(Vendor $vendor)
     {
-        $vendor->update(['is_active' => true]);
+        $vendor->activate();
         return redirect()->back()->with('success', 'Vendeur activé.');
+    }
+
+    public function pending(Vendor $vendor)
+    {
+        $vendor->update([
+            'status' => 'pending',
+            'payment_status' => 'unpaid',
+            'is_active' => false,
+            'is_verified' => false,
+            'suspended_at' => null,
+            'suspension_reason' => null,
+        ]);
+
+        return redirect()->back()->with('success', 'Le vendeur a été mis en attente.');
+    }
+
+    public function withdraw(Vendor $vendor)
+    {
+        $vendor->withdraw('Retrait administratif');
+        return redirect()->back()->with('success', 'La boutique a été retirée de la plateforme.');
     }
 
     public function export(Request $request)
@@ -105,7 +121,7 @@ class VendorController extends Controller
                 'email' => $vendor->email,
                 'phone' => $vendor->phone ?? 'N/A',
                 'city' => $vendor->city ?? 'N/A',
-                'status' => ($vendor->is_active && $vendor->is_verified) ? 'Actif' : 'Inactif',
+                'status' => $vendor->status ?? ($vendor->is_active && $vendor->is_verified ? 'active' : 'inactive'),
                 'approved' => $vendor->is_verified ? 'Oui' : 'Non',
             ];
         });

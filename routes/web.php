@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
+use App\Http\Controllers\Admin\SubscriptionAlertController;
 use App\Http\Controllers\Vendor\VendorDashboardController;
 use App\Http\Controllers\Vendor\ProductController as VendorProductController;
 use App\Http\Controllers\Vendor\OrderController as VendorOrderController;
@@ -37,6 +39,14 @@ use App\Http\Controllers\Customer\WishlistController as CustomerWishlistControll
 // ============================================
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/test-mail', function () {
+    Mail::raw('Test SMTP Gmail pour rolanddroh@gmail.com', function ($message) {
+        $message->to('rolanddroh@gmail.com')
+            ->subject('Test SMTP Gmail');
+    });
+
+    return 'Email envoyé';
+});
 Route::get('/search', [HomeController::class, 'search'])->name('search');
 Route::get('/category/{slug}', [HomeController::class, 'category'])->name('category');
 Route::get('/product/{slug}', [HomeController::class, 'product'])->name('product');
@@ -75,6 +85,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+});
+
+Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/wishlist/toggle', [HomeController::class, 'toggleWishlist'])->name('wishlist.toggle');
     Route::post('/notifications/read', [HomeController::class, 'markNotificationsAsRead'])->name('notifications.read');
 });
@@ -94,8 +107,10 @@ Route::middleware(['auth', 'role:super-admin'])
         Route::get('/vendors/export', [AdminVendorController::class, 'export'])->name('vendors.export');
         Route::resource('vendors', AdminVendorController::class);
         Route::post('/vendors/{vendor}/approve', [AdminVendorController::class, 'approve'])->name('vendors.approve');
+        Route::post('/vendors/{vendor}/pending', [AdminVendorController::class, 'pending'])->name('vendors.pending');
         Route::post('/vendors/{vendor}/suspend', [AdminVendorController::class, 'suspend'])->name('vendors.suspend');
         Route::post('/vendors/{vendor}/activate', [AdminVendorController::class, 'activate'])->name('vendors.activate');
+        Route::post('/vendors/{vendor}/withdraw', [AdminVendorController::class, 'withdraw'])->name('vendors.withdraw');
 
         // Gestion des utilisateurs
         Route::get('/users/export', [AdminUserController::class, 'export'])->name('users.export');
@@ -113,6 +128,10 @@ Route::middleware(['auth', 'role:super-admin'])
         Route::resource('orders', AdminOrderController::class);
         Route::put('/orders/{order}/update-status', [AdminOrderController::class, 'updateStatus'])->name('orders.update-status');
 
+        // Alertes d’abonnement
+        Route::get('/subscription-alerts', [SubscriptionAlertController::class, 'index'])->name('subscription-alerts.index');
+        Route::patch('/subscription-alerts/{alert}/read', [SubscriptionAlertController::class, 'markAsRead'])->name('subscription-alerts.read');
+
         // Paramètres
         Route::get('/settings', [AdminSettingController::class, 'index'])->name('settings');
         Route::post('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
@@ -121,6 +140,8 @@ Route::middleware(['auth', 'role:super-admin'])
 // ============================================
 // 5. ROUTES VENDEUR (avec préfixe /vendor)
 // ============================================
+
+Route::post('/stripe/webhook', [\App\Http\Controllers\Vendor\StripeWebhookController::class, 'handle'])->name('stripe.webhook');
 
 Route::middleware(['auth', 'role:vendor'])
     ->prefix('vendor')
@@ -182,13 +203,21 @@ Route::middleware(['auth', 'role:vendor'])
         Route::post('/finance/categories', [VendorFinanceController::class, 'storeCategory'])->name('finance.categories.store');
         Route::get('/finance/sales', [VendorFinanceController::class, 'sales'])->name('finance.sales');
         Route::get('/finance/sales/export', [VendorFinanceController::class, 'exportSales'])->name('finance.sales.export');
+
+        // Abonnement
+        Route::get('/subscription', [\App\Http\Controllers\Vendor\SubscriptionController::class, 'index'])->name('subscription');
+        Route::post('/subscription/checkout', [\App\Http\Controllers\Vendor\SubscriptionController::class, 'checkout'])->name('subscription.checkout');
+        Route::get('/subscription/success', [\App\Http\Controllers\Vendor\SubscriptionController::class, 'success'])->name('subscription.success');
+        Route::get('/subscription/cancelled', [\App\Http\Controllers\Vendor\SubscriptionController::class, 'cancelled'])->name('subscription.cancelled');
+        Route::post('/subscription/renew', [\App\Http\Controllers\Vendor\SubscriptionController::class, 'renew'])->name('subscription.renew');
+        Route::post('/subscription/cancel', [\App\Http\Controllers\Vendor\SubscriptionController::class, 'cancel'])->name('subscription.cancel');
     });
 
 // ============================================
 // 6. ROUTES CLIENTS (avec préfixe /customer)
 // ============================================
 
-Route::middleware('auth')
+Route::middleware(['auth', 'role:customer'])
     ->prefix('customer')
     ->name('customer.')
     ->group(function () {
