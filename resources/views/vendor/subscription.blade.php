@@ -98,22 +98,6 @@
             <div class="form-card">
                 <h3 class="mb-4 text-lg font-black text-slate-900">Actions</h3>
                 <div class="space-y-3">
-                    <form action="{{ route('vendor.subscription.checkout') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="btn-brand w-full">
-                            <i class="fas fa-credit-card"></i>
-                            Payer avec Stripe
-                        </button>
-                    </form>
-
-                    <form action="{{ route('vendor.subscription.renew') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="btn-secondary w-full">
-                            <i class="fas fa-check-circle"></i>
-                            Renouvellement local / test
-                        </button>
-                    </form>
-
                     <form action="{{ route('vendor.subscription.cancel') }}" method="POST" onsubmit="return confirm('Voulez-vous vraiment retirer votre boutique de la plateforme ?');">
                         @csrf
                         <button type="submit" class="btn-secondary w-full text-rose-700 border-rose-200 hover:bg-rose-50">

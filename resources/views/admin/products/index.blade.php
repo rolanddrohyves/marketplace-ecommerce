@@ -19,11 +19,21 @@
         </div>
     @endif
 
+    @php
+        $productCollection = $products instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator
+            ? $products->items()
+            : ($products ?? collect());
+
+        $activeProductsCount = collect($productCollection)->filter(fn($product) => is_object($product) && ($product->is_active ?? false))->count();
+        $outOfStockProductsCount = collect($productCollection)->filter(fn($product) => is_object($product) && (!($product->is_active ?? false) || (($product->stock ?? 0) <= 0)))->count();
+        $estimatedRevenue = collect($productCollection)->sum(fn($product) => is_object($product) ? (($product->price ?? 0) * ($product->stock ?? 0)) : 0);
+    @endphp
+
     <div class="kpi-strip mb-6">
         <div class="metric-card"><div class="metric-label">Produits</div><div class="metric-value">{{ $products->total() ?? 0 }}</div><div class="metric-meta">Catalogues actifs</div></div>
-        <div class="metric-card"><div class="metric-label">Actifs</div><div class="metric-value text-emerald-700">{{ collect($products)->filter(fn($product) => $product->is_active ?? false)->count() }}</div><div class="metric-meta">Disponibles</div></div>
-        <div class="metric-card"><div class="metric-label">Rupture</div><div class="metric-value text-rose-700">{{ collect($products)->filter(fn($product) => !($product->is_active ?? false) || (($product->stock ?? 0) <= 0))->count() }}</div><div class="metric-meta">À traiter</div></div>
-        <div class="metric-card"><div class="metric-label">CA estimé</div><div class="metric-value text-amber-700">{{ number_format(collect($products)->sum(fn($product) => ($product->price ?? 0) * ($product->stock ?? 0)), 0, ',', ' ') }}</div><div class="metric-meta">CFA</div></div>
+        <div class="metric-card"><div class="metric-label">Actifs</div><div class="metric-value text-emerald-700">{{ $activeProductsCount }}</div><div class="metric-meta">Disponibles</div></div>
+        <div class="metric-card"><div class="metric-label">Rupture</div><div class="metric-value text-rose-700">{{ $outOfStockProductsCount }}</div><div class="metric-meta">À traiter</div></div>
+        <div class="metric-card"><div class="metric-label">CA estimé</div><div class="metric-value text-amber-700">{{ number_format($estimatedRevenue, 0, ',', ' ') }}</div><div class="metric-meta">CFA</div></div>
     </div>
 
     <div class="export-panel mb-6">
