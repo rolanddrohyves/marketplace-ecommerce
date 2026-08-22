@@ -104,8 +104,22 @@ class HomeController extends Controller
         return view('pages.faq');
     }
 
+    protected function ensureJsonRequest(Request $request)
+    {
+        if (!$request->expectsJson() && !$request->ajax()) {
+            return redirect()->route('home');
+        }
+
+        return null;
+    }
+
     public function toggleWishlist(Request $request)
     {
+        $redirect = $this->ensureJsonRequest($request);
+        if ($redirect) {
+            return $redirect;
+        }
+
         $validated = $request->validate([
             'product_id' => ['required', 'integer', 'exists:products,id'],
         ]);
@@ -131,6 +145,11 @@ class HomeController extends Controller
 
     public function markNotificationsAsRead(Request $request)
     {
+        $redirect = $this->ensureJsonRequest($request);
+        if ($redirect) {
+            return $redirect;
+        }
+
         $user = $request->user();
 
         if (!$user) {
@@ -161,6 +180,11 @@ class HomeController extends Controller
      */
     public function addToCart(Request $request)
     {
+        $redirect = $this->ensureJsonRequest($request);
+        if ($redirect) {
+            return $redirect;
+        }
+
         $validated = $request->validate([
             'product_id' => ['required', 'integer', 'exists:products,id'],
             'quantity' => ['nullable', 'integer', 'min:1', 'max:99'],
@@ -231,6 +255,17 @@ class HomeController extends Controller
         $products = Product::whereIn('id', array_keys($cart))->with('vendor')->get()->keyBy('id');
 
         return view('cart.index', compact('cart', 'products'));
+    }
+
+    public function checkoutSuccess()
+    {
+        $orderNumbers = session()->pull('last_checkout.order_numbers', []);
+        $message = session()->pull('last_checkout.message', 'Votre commande a bien été enregistrée.');
+
+        return view('cart.success', [
+            'orderNumbers' => $orderNumbers,
+            'message' => $message,
+        ]);
     }
 
     public function checkout(Request $request)
@@ -352,7 +387,11 @@ class HomeController extends Controller
 
         session()->forget('cart');
 
-        return redirect()->route('cart.index')->with('success', count($orders) . ' commande(s) validée(s) avec succès.');
+        $orderNumbers = array_map(fn ($order) => $order->order_number, $orders);
+        session()->put('last_checkout.order_numbers', $orderNumbers);
+        session()->put('last_checkout.message', count($orders) . ' commande(s) validée(s) avec succès.');
+
+        return redirect()->route('checkout.success');
     }
 
     /**

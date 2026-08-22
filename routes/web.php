@@ -47,6 +47,7 @@ Route::post('/cart/add', [HomeController::class, 'addToCart'])->name('cart.add')
 Route::patch('/cart', [HomeController::class, 'updateCart'])->name('cart.update');
 Route::delete('/cart', [HomeController::class, 'removeFromCart'])->name('cart.remove');
 Route::get('/cart', [HomeController::class, 'cart'])->name('cart.index');
+Route::get('/checkout/success', [HomeController::class, 'checkoutSuccess'])->name('checkout.success');
 Route::post('/cart/checkout', [HomeController::class, 'checkout'])->name('cart.checkout');
 
 // ============================================
@@ -187,7 +188,7 @@ Route::middleware(['auth', 'role:vendor'])
 // 6. ROUTES CLIENTS (avec préfixe /customer)
 // ============================================
 
-Route::middleware(['auth', 'role:customer'])
+Route::middleware('auth')
     ->prefix('customer')
     ->name('customer.')
     ->group(function () {

@@ -143,7 +143,9 @@
                             <span>{{ auth()->user()->email }}</span>
                         </div>
                         <a href="{{ route('profile.show') }}" class="premium-menu-link"><i class="fas fa-user"></i> Profil</a>
-                        <a href="{{ route('customer.wishlist') }}" class="premium-menu-link"><i class="fas fa-heart"></i> Wishlist</a>
+                        @if(auth()->user()->isCustomer())
+                            <a href="{{ route('customer.wishlist') }}" class="premium-menu-link"><i class="fas fa-heart"></i> Wishlist</a>
+                        @endif
                         @if(auth()->user()->isVendor())
                             <a href="{{ route('vendor.dashboard') }}" class="premium-menu-link"><i class="fas fa-tachometer-alt"></i> Dashboard Vendeur</a>
                         @endif
@@ -225,9 +227,11 @@
                     <a href="{{ route('profile.show') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-700">
                         <i class="fas fa-user mr-2"></i> Profil
                     </a>
-                    <a href="{{ route('customer.wishlist') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-700">
-                        <i class="fas fa-heart mr-2"></i> Wishlist
-                    </a>
+                    @if(auth()->user()->isCustomer())
+                        <a href="{{ route('customer.wishlist') }}" class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-gray-700">
+                            <i class="fas fa-heart mr-2"></i> Wishlist
+                        </a>
+                    @endif
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-red-50 text-red-600">

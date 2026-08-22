@@ -15,6 +15,15 @@ use Illuminate\Support\Facades\DB;
 
 class POSController extends Controller
 {
+    protected function ensureJsonRequest(Request $request)
+    {
+        if (!$request->expectsJson() && !$request->ajax()) {
+            return redirect()->route('vendor.dashboard');
+        }
+
+        return null;
+    }
+
     /**
      * Display POS interface.
      */
@@ -67,6 +76,11 @@ class POSController extends Controller
      */
     public function search(Request $request)
     {
+        $redirect = $this->ensureJsonRequest($request);
+        if ($redirect) {
+            return $redirect;
+        }
+
         $vendorId = Auth::user()->vendor_id;
         $query = trim((string) $request->get('q', ''));
 
@@ -169,6 +183,11 @@ class POSController extends Controller
      */
     public function checkout(Request $request)
     {
+        $redirect = $this->ensureJsonRequest($request);
+        if ($redirect) {
+            return $redirect;
+        }
+
         $vendorId = Auth::user()->vendor_id;
 
         $validated = $request->validate([
@@ -290,6 +309,11 @@ class POSController extends Controller
      */
     public function getCart(Request $request)
     {
+        $redirect = $this->ensureJsonRequest($request);
+        if ($redirect) {
+            return $redirect;
+        }
+
         $cart = session()->get('pos_cart', []);
         return response()->json([
             'cart' => $cart,
@@ -302,6 +326,11 @@ class POSController extends Controller
      */
     public function addToCart(Request $request)
     {
+        $redirect = $this->ensureJsonRequest($request);
+        if ($redirect) {
+            return $redirect;
+        }
+
         $validated = $request->validate([
             'product_id' => 'required|exists:products,id',
             'quantity' => 'required|integer|min:1',
@@ -356,6 +385,11 @@ class POSController extends Controller
      */
     public function removeFromCart(Request $request)
     {
+        $redirect = $this->ensureJsonRequest($request);
+        if ($redirect) {
+            return $redirect;
+        }
+
         $validated = $request->validate([
             'product_id' => 'required',
         ]);
@@ -377,8 +411,13 @@ class POSController extends Controller
     /**
      * Clear cart.
      */
-    public function clearCart()
+    public function clearCart(Request $request)
     {
+        $redirect = $this->ensureJsonRequest($request);
+        if ($redirect) {
+            return $redirect;
+        }
+
         session()->forget('pos_cart');
 
         return response()->json([
