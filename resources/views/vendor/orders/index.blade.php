@@ -119,7 +119,7 @@
         </div>
     </div>
 
-    <div class="table-shell overflow-hidden">
+    <div class="table-shell">
         @if(isset($orders) && $orders->count() > 0)
             <div class="overflow-x-auto">
                 <table>

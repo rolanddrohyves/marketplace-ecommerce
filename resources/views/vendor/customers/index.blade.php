@@ -92,7 +92,7 @@
         </div>
     </div>
 
-    <div class="table-shell overflow-hidden">
+    <div class="table-shell">
         @if($customers->count() > 0)
             <div class="overflow-x-auto">
                 <table>

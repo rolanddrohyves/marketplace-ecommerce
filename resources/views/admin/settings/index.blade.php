@@ -3,14 +3,20 @@
 @section('title', 'Paramètres - ' . config('app.name'))
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-    <div class="page-header">
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <header class="page-header">
         <div>
             <span class="section-kicker">Configuration</span>
             <h1 class="page-title">Paramètres</h1>
             <p class="page-subtitle">Personnalisez les règles et la configuration de la plateforme.</p>
         </div>
-    </div>
+        <div class="page-actions">
+            <button type="submit" form="settings-form" class="btn-brand">
+                <i class="fas fa-save"></i>
+                Enregistrer
+            </button>
+        </div>
+    </header>
 
     @if(session('success'))
         <div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
@@ -20,16 +26,21 @@
     @endif
 
     <div class="form-card">
-        <form action="{{ route('admin.settings.update') }}" method="POST" class="space-y-6">
+        <form id="settings-form" action="{{ route('admin.settings.update') }}" method="POST" class="space-y-6">
             @csrf
             @if(isset($settings) && $settings->count() > 0)
                 @foreach($settings as $group => $groupSettings)
                     <div class="rounded-3xl border border-slate-200 bg-slate-50/70 p-5">
-                        <h3 class="mb-4 text-lg font-black text-slate-900">{{ ucfirst($group) }}</h3>
+                        <div class="mb-4 flex items-center justify-between gap-3">
+                            <h3 class="text-lg font-black text-slate-900">{{ ucfirst($group) }}</h3>
+                            <span class="chip-soft">{{ $groupSettings->count() }} réglages</span>
+                        </div>
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                             @foreach($groupSettings as $setting)
-                                <div>
-                                    <label for="setting_{{ $setting->key }}" class="mb-2 block text-sm font-semibold text-slate-700">{{ $setting->label ?? $setting->key }}</label>
+                                <div class="rounded-2xl border border-slate-200 bg-white/70 p-4 shadow-sm">
+                                    <label for="setting_{{ $setting->key }}" class="mb-2 block text-sm font-semibold text-slate-700">
+                                        {{ $setting->label ?? $setting->key }}
+                                    </label>
                                     @if($setting->type == 'boolean')
                                         <select name="{{ $setting->key }}" id="setting_{{ $setting->key }}" class="w-full">
                                             <option value="true" {{ $setting->value == 'true' ? 'selected' : '' }}>Oui</option>
@@ -54,9 +65,6 @@
                     <p class="text-lg font-semibold text-slate-700">Aucun paramètre configuré</p>
                 </div>
             @endif
-            <div class="flex justify-end">
-                <button type="submit" class="btn-brand"><i class="fas fa-save"></i> Enregistrer</button>
-            </div>
         </form>
     </div>
 </div>
