@@ -37,7 +37,17 @@
             <div class="form-card">
                 <h3 class="mb-4 text-lg font-black text-slate-900">Statut</h3>
                 <div class="space-y-3">
-                    <span class="status-pill {{ ($vendor->is_active && $vendor->is_verified) ? 'bg-emerald-100 text-emerald-700' : (($vendor->is_verified) ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700') }}">{{ ($vendor->is_active && $vendor->is_verified) ? 'Actif' : (($vendor->is_verified) ? 'En attente' : 'Inactif') }}</span>
+                    @php $isOperational = $vendor->isOperational(); @endphp
+                    <span class="status-pill {{ $isOperational ? 'bg-emerald-100 text-emerald-700' : (($vendor->is_verified) ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700') }}">
+                        {{ $isOperational ? 'Opérationnel' : (($vendor->status === 'active' ? 'Actif' : (($vendor->is_verified) ? 'En attente' : 'Inactif'))) }}
+                    </span>
+                    <p class="text-sm text-slate-500">
+                        @if($isOperational)
+                            Cette boutique est active, vérifiée et autorisée à vendre sur la plateforme.
+                        @else
+                            Cette boutique n’est pas encore opérationnelle sur la plateforme.
+                        @endif
+                    </p>
                 </div>
             </div>
         </div>

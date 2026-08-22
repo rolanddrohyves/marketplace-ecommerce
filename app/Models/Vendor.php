@@ -140,6 +140,16 @@ class Vendor extends Model
         return implode(', ', $parts);
     }
 
+    public function isOperational(): bool
+    {
+        return !$this->deleted_at
+            && $this->status === 'active'
+            && (bool) $this->is_active
+            && (bool) $this->is_verified
+            && $this->subscription_ends_at
+            && $this->subscription_ends_at->isFuture();
+    }
+
     public function getStatusLabelAttribute()
     {
         if ($this->deleted_at) {

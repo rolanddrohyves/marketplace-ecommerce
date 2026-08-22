@@ -26,10 +26,15 @@
     @endif
 
     @php
-        $activeVendorsCount = collect($vendors)->filter(fn($vendor) => ($vendor->status ?? 'active') === 'active')->count();
-        $pendingVendorsCount = collect($vendors)->filter(fn($vendor) => ($vendor->status ?? 'active') === 'pending')->count();
-        $suspendedVendorsCount = collect($vendors)->filter(fn($vendor) => ($vendor->status ?? 'active') === 'suspended')->count();
-        $withdrawnVendorsCount = collect($vendors)->filter(fn($vendor) => ($vendor->status ?? 'active') === 'withdrawn')->count();
+        $vendorCollection = $vendors instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator
+            ? $vendors->items()
+            : ($vendors ?? collect());
+
+        $operationalVendorsCount = collect($vendorCollection)->filter(fn($vendor) => is_object($vendor) && method_exists($vendor, 'isOperational') && $vendor->isOperational())->count();
+        $activeVendorsCount = collect($vendorCollection)->filter(fn($vendor) => is_object($vendor) && (($vendor->status ?? 'active') === 'active'))->count();
+        $pendingVendorsCount = collect($vendorCollection)->filter(fn($vendor) => is_object($vendor) && (($vendor->status ?? 'active') === 'pending'))->count();
+        $suspendedVendorsCount = collect($vendorCollection)->filter(fn($vendor) => is_object($vendor) && (($vendor->status ?? 'active') === 'suspended'))->count();
+        $withdrawnVendorsCount = collect($vendorCollection)->filter(fn($vendor) => is_object($vendor) && (($vendor->status ?? 'active') === 'withdrawn'))->count();
     @endphp
 
     <div class="kpi-strip mb-6">
@@ -39,9 +44,14 @@
             <div class="metric-meta">Total inscrit</div>
         </div>
         <div class="metric-card">
+            <div class="metric-label">Opérationnels</div>
+            <div class="metric-value text-emerald-700">{{ $operationalVendorsCount }}</div>
+            <div class="metric-meta">Boutiques ouvertes</div>
+        </div>
+        <div class="metric-card">
             <div class="metric-label">Actifs</div>
-            <div class="metric-value text-emerald-700">{{ $activeVendorsCount }}</div>
-            <div class="metric-meta">Plateforme ouverte</div>
+            <div class="metric-value text-sky-700">{{ $activeVendorsCount }}</div>
+            <div class="metric-meta">Statut général</div>
         </div>
         <div class="metric-card">
             <div class="metric-label">En attente</div>
@@ -52,11 +62,6 @@
             <div class="metric-label">Suspendus</div>
             <div class="metric-value text-rose-700">{{ $suspendedVendorsCount }}</div>
             <div class="metric-meta">Abonnement bloqué</div>
-        </div>
-        <div class="metric-card">
-            <div class="metric-label">Retirés</div>
-            <div class="metric-value text-slate-700">{{ $withdrawnVendorsCount }}</div>
-            <div class="metric-meta">Sortis de la plateforme</div>
         </div>
     </div>
 
@@ -96,10 +101,14 @@
                 <tbody>
                     @foreach($vendors as $vendor)
                         @php
+                            $isOperational = $vendor->isOperational();
                             $statusClass = 'bg-slate-100 text-slate-700';
                             $statusLabel = $vendor->status ?? 'pending';
 
-                            if ($vendor->status === 'active') {
+                            if ($isOperational) {
+                                $statusClass = 'bg-emerald-100 text-emerald-700';
+                                $statusLabel = 'Opérationnel';
+                            } elseif ($vendor->status === 'active') {
                                 $statusClass = 'bg-emerald-100 text-emerald-700';
                                 $statusLabel = 'Actif';
                             } elseif ($vendor->status === 'pending') {
